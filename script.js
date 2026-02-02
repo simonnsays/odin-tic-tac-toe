@@ -6,7 +6,7 @@ function GameBoard() {
     for(let i = 0; i < rows; i++) {
         board[i] = []
         for(let j = 0; j < columns; j++) {
-            board[i].push(Cell())
+            board[i].push(Cell(i, j))
         }
     } 
 
@@ -15,7 +15,7 @@ function GameBoard() {
     const selectCell = (row, column, player) => {
         const selectedCell = board[row][column]
 
-        if(selectCell.value === ' ') return
+        if(selectCell.value === '') return
 
         selectedCell.addMarker(player.marker)
     } 
@@ -27,7 +27,7 @@ function GameBoard() {
     return {getBoard, selectCell, printBoard}
 }
 
-function Cell() {
+function Cell(row, column) {
     let value = ''
 
     const addMarker = (player) => {
@@ -37,8 +37,10 @@ function Cell() {
 
     const getValue = () => value
 
+    const getLocation = () => Object.freeze([row, column])
 
-    return {addMarker, getValue}
+
+    return {addMarker, getValue, getLocation}
 }
 
 function gameController(playerOneName = "Player One", playerTwoName = 'Player Two') {
@@ -54,6 +56,10 @@ function gameController(playerOneName = "Player One", playerTwoName = 'Player Tw
     ]
     const board = GameBoard()
     let activePlayer = players[0]
+    let roundCount = 0
+    let roundDone = false
+
+    const getRoundcount = () => roundCount
 
     const getActivePlayer = () => activePlayer
 
@@ -61,21 +67,80 @@ function gameController(playerOneName = "Player One", playerTwoName = 'Player Tw
         activePlayer = activePlayer === players[0] ? players[1] : players[0]
     }
 
-    const playRound = (cell) => {
-        board.selectCell(cell[0], cell[1], activePlayer)
-        
-        switchPlayer()
-        console.log(board.printBoard(0))
+    const winCheck = (currentMarker) => {
+        const winConditions = [
+            [[0, 0], [0, 1], [0, 2]],
+            [[1, 0], [1, 1], [1, 2]],
+            [[2, 0], [2, 1], [2, 2]],
+            [[0, 0], [1, 0], [1, 2]],
+            [[1, 0], [1, 1], [2, 1]],
+            [[0, 2], [1, 2], [2, 2]],
+            [[0, 0], [1, 1], [2, 2]],
+            [[0, 2], [1, 1], [2, 0]],
+        ]
+
+        const state = board.getBoard()
+        for(let i = 0; i < winConditions.length; i++) {
+            const possibleStrike = []
+            for(let j = 0; j < winConditions[i].length; j++) {
+                possibleStrike.push(
+                    state[winConditions[i][j][0]][winConditions[i][j][1]].getValue()
+                )
+            }
+            if(possibleStrike.every(mark => mark === currentMarker)) return true
+        }
+        return false
     }
 
-    return {playRound, getActivePlayer}
+    const playRound = (cell) => {
+        if(roundDone) return 
+        board.selectCell(cell[0], cell[1], activePlayer)
+        console.log(board.printBoard())
+        
+        if(winCheck(activePlayer.marker)) {
+            roundDone = true
+            console.log(`${activePlayer.playerName} Wins with their marker ${activePlayer.marker}`)
+            return
+        }
+
+        if(roundCount === 8) {
+            console.log("It's a tie!")
+            roundDone = true
+            return
+        }
+
+
+        switchPlayer()
+        roundCount++
+    }
+
+    return {playRound, getActivePlayer, getRoundcount}
 }
 
 const game = gameController()
-game.playRound([1, 0])
-game.playRound([1, 1])
-game.playRound([0, 0])
-game.playRound([0, 1])
-game.playRound([2, 0])
+// game.playRound([1, 0])
+// game.playRound([1, 1])
+// game.playRound([2, 1])
+// game.playRound([0, 0])
 // game.playRound([2, 2])
+// game.playRound([2, 0])
+// game.playRound([0, 2])
+// game.playRound([1, 2])
+// game.playRound([0, 1])
+
+// game.playRound([0, 2])
+// game.playRound([1, 1])
+// game.playRound([2, 2])
+// game.playRound([0, 1])
+// game.playRound([2, 1])
+// game.playRound([2, 0])
+// game.playRound([1, 2])
+
+// game.playRound([0, 2])
+// game.playRound([1, 1])
+// game.playRound([0, 1])
+// game.playRound([0, 0])
+// game.playRound([1, 0])
+// game.playRound([2, 2])
+
 
