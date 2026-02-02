@@ -117,6 +117,10 @@ function gameController(playerOneName = "Player One", playerTwoName = 'Player Tw
     return {playRound, getActivePlayer, getRoundcount}
 }
 
+function DOMController() {
+    
+}
+
 const game = gameController()
 // game.playRound([1, 0])
 // game.playRound([1, 1])
