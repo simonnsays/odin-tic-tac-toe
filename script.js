@@ -43,7 +43,11 @@ function Cell(row, column) {
     return {addMarker, getValue, getLocation}
 }
 
-function gameController(playerOneName = "Player One", playerTwoName = 'Player Two') {
+function gameController(
+    board,
+    playerOneName = "Player One", 
+    playerTwoName = 'Player Two'
+) {
     const players = [
         {
             playerName: playerOneName,
@@ -54,7 +58,7 @@ function gameController(playerOneName = "Player One", playerTwoName = 'Player Tw
             marker: 'O' 
         }
     ]
-    const board = GameBoard()
+    // const board = GameBoard()
     let activePlayer = players[0]
     let roundCount = 0
     let roundDone = false
@@ -118,10 +122,61 @@ function gameController(playerOneName = "Player One", playerTwoName = 'Player Tw
 }
 
 function DOMController() {
-    
+    const gridContainer = document.querySelector('.game-grid')
+    const newGameBtn = document.querySelector('#newGame')
+    const p1El = document.querySelector('.p1')
+    const p2El = document.querySelector('.p2')
+
+    // get activeplayer information and display it
+    // get board state
+    const board = GameBoard()
+    const game = gameController(board)
+    const tileElements = []
+
+    const createBoard = () => {
+        for (let i = 0; i < 3; i++) {
+            for(let j = 0; j < 3; j++) {
+                const tile = document.createElement('button')
+                tile.className = 'tile'
+                tile.dataset.type = 'button'
+                tile.dataset.row = i
+                tile.dataset.column = j
+                gridContainer.appendChild(tile)
+                tileElements.push(tile)
+            }
+        }
+    }
+
+    const updateScreen = () => {
+        [p1El, p2El].forEach(el => el.className = '')
+        const activePlayer = game.getActivePlayer()
+        if(activePlayer.playerName === 'Player One') {
+            p1El.classList.add('active')
+        } else {
+            p2El.classList.add('active')
+        }
+
+        const state = board.getBoard()
+        state.forEach((row, rowIndex) => {
+            row.forEach((col, colIndex) => {
+                const location = col.getLocation()
+                document.querySelector(
+                    `[data-row="${location[0]}"][data-column="${location[1]}"`
+                ).textContent = col.getValue()
+
+                // document.querySelector() 
+                // console.log()
+                // console.log(col.getValue())
+            })
+        })
+        console.log()
+        console.log(state)
+    }
+    createBoard()
+    updateScreen()
 }
 
-const game = gameController()
+const screen = DOMController()
 // game.playRound([1, 0])
 // game.playRound([1, 1])
 // game.playRound([2, 1])
