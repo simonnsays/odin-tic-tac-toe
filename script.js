@@ -3,6 +3,13 @@ function GameBoard() {
     const rows = 3
     const columns = 3
 
+    for(let i = 0; i < rows; i++) {
+        board[i] = []
+        for(let j = 0; j < columns; j++) {
+            board[i].push(Cell(i, j))
+        }
+    }
+
     const getBoard = () => board
 
     const selectCell = (row, column, player) => {
@@ -17,19 +24,7 @@ function GameBoard() {
         return board.map(row => row.map(cell => cell.getValue()))
     }
 
-    const clear = () => {
-        board = []
-            for(let i = 0; i < rows; i++) {
-            board[i] = []
-            for(let j = 0; j < columns; j++) {
-                board[i].push(Cell(i, j))
-            }
-        } 
-    }
-
-    clear()
-
-    return {getBoard, selectCell, printBoard, clear}
+    return {getBoard, selectCell, printBoard}
 }
 
 function Cell(row, column) {
@@ -50,8 +45,8 @@ function Cell(row, column) {
 
 function gameController(
     board,
-    playerOneName = "Player One", 
-    playerTwoName = 'Player Two'
+    playerOneName, 
+    playerTwoName
 ) {
     const players = [
         {
@@ -108,12 +103,10 @@ function gameController(
         if(winCheck(activePlayer.marker)) {
             roundState.done = true
             roundState.winner = activePlayer
-            console.log(`${activePlayer.playerName} Wins with their marker ${activePlayer.marker}`)
             return
         }
 
         if(roundCount === 8) {
-            console.log("It's a tie!")
             roundState.winner = 'tie'
             roundState.done = true
             return
@@ -141,12 +134,17 @@ function gameController(
 function DOMController() {
     const gridContainer = document.querySelector('.game-grid')
     const newGameBtn = document.querySelector('#newGame')
-    const p1El = document.querySelector('.p1')
-    const p2El = document.querySelector('.p2')
+    const p1Header = document.querySelector('.p1')
+    const p2Header = document.querySelector('.p2')
     const banner = document.querySelector('.banner')
+    const modal = document.querySelector('.modal')
+    const form = document.querySelector('form')
+    const p1Input = document.querySelector('#player1')
+    const p2Input = document.querySelector('#player2')
+    const submitBtn = document.querySelector('.submit')
 
-    const board = GameBoard()
-    const game = gameController(board)
+    let board = GameBoard()
+    let game
 
     const createBoard = () => {
         for (let i = 0; i < 3; i++) {
@@ -165,11 +163,11 @@ function DOMController() {
         const roundState = game.getRoundState()
         const activePlayer = game.getActivePlayer()
         const boardState = board.getBoard()
-        ;[p1El, p2El].forEach(el => el.classList.remove('active'))
-        if(activePlayer.playerName === 'Player One') {
-            p1El.classList.add('active')
+        ;[p1Header, p2Header].forEach(el => el.classList.remove('active'))
+        if(activePlayer.marker === 'X') {
+            p1Header.classList.add('active')
         } else {
-            p2El.classList.add('active')
+            p2Header.classList.add('active')
         }
 
         boardState.forEach((row) => {
@@ -198,14 +196,29 @@ function DOMController() {
     }
 
     const newGameHandler = () => {
-        game.restart()
+        p1 = p1Input.value
+        p2 = p2Input.value 
+        p1Header.textContent =  p1 + " (X)"
+        p2Header.textContent = p2 + " (O)"
+        board = GameBoard()
+        game = gameController(board, p1, p2)
         updateScreen()
+        modal.close()
     }
 
-    newGameBtn.addEventListener('click', () => newGameHandler())
+    const showForm = () => {
+        modal.showModal()
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape') e.preventDefault()
+    })
+
+    newGameBtn.addEventListener('click', () => showForm())
     window.addEventListener('click', (e) => clickHandler(e))
+    submitBtn.addEventListener('click', () => newGameHandler())
     createBoard()
-    updateScreen()
+    showForm()
 }
 
 const screen = DOMController()

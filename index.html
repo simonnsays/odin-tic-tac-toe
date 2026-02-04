@@ -8,14 +8,27 @@
 <body>
     <div class="container">
         <div class="names-container">
-            <div class="p1 active">Player One (X)</div>
-            <div class="p2">Player Two (O)</div>
+            <div class="p1"></div>
+            <div class="p2"></div>
         </div>
         <div class="game-grid">
         </div>
         <button type="button" id="newGame">New Game</button>
         <div class="banner">Winner</div>
     </div>
+    <dialog class="modal">
+        <form action="/">
+            <div>
+                <label for="player1">Player one name:</label>
+                <input type="text" name="player_one" id="player1">
+            </div>
+            <div>
+                <label for="player2">Player two name:</label>
+                <input type="text" name="player_two" id="player2">
+            </div>
+            <button type="button" class="Submit">Submit</button>
+        </form>
+    </dialog>
     <script src="script.js"></script>
 </body>
 </html>
