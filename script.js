@@ -1,14 +1,7 @@
 function GameBoard() {
-    const board = []
+    let board = []
     const rows = 3
     const columns = 3
-
-    for(let i = 0; i < rows; i++) {
-        board[i] = []
-        for(let j = 0; j < columns; j++) {
-            board[i].push(Cell(i, j))
-        }
-    } 
 
     const getBoard = () => board
 
@@ -24,7 +17,19 @@ function GameBoard() {
         return board.map(row => row.map(cell => cell.getValue()))
     }
 
-    return {getBoard, selectCell, printBoard}
+    const clear = () => {
+        board = []
+            for(let i = 0; i < rows; i++) {
+            board[i] = []
+            for(let j = 0; j < columns; j++) {
+                board[i].push(Cell(i, j))
+            }
+        } 
+    }
+
+    clear()
+
+    return {getBoard, selectCell, printBoard, clear}
 }
 
 function Cell(row, column) {
@@ -58,7 +63,6 @@ function gameController(
             marker: 'O' 
         }
     ]
-    // const board = GameBoard()
     let activePlayer = players[0]
     let roundCount = 0
     const roundState = {
@@ -77,8 +81,8 @@ function gameController(
             [[0, 0], [0, 1], [0, 2]],
             [[1, 0], [1, 1], [1, 2]],
             [[2, 0], [2, 1], [2, 2]],
-            [[0, 0], [1, 0], [1, 2]],
-            [[1, 0], [1, 1], [2, 1]],
+            [[0, 0], [1, 0], [2, 0]],
+            [[0, 1], [1, 1], [2, 1]],
             [[0, 2], [1, 2], [2, 2]],
             [[0, 0], [1, 1], [2, 2]],
             [[0, 2], [1, 1], [2, 0]],
@@ -103,12 +107,14 @@ function gameController(
         
         if(winCheck(activePlayer.marker)) {
             roundState.done = true
+            roundState.winner = activePlayer
             console.log(`${activePlayer.playerName} Wins with their marker ${activePlayer.marker}`)
             return
         }
 
         if(roundCount === 8) {
             console.log("It's a tie!")
+            roundState.winner = 'tie'
             roundState.done = true
             return
         }
@@ -118,11 +124,18 @@ function gameController(
         roundCount++
     }
 
-    const getRoundState = () => {
+    const getRoundState = () => roundState
 
+    const restart = () => {
+        activePlayer = players[0]
+        roundCount = 0
+        roundState.done = false
+        roundState.winner = null
+
+        board.clear()
     }
 
-    return {playRound, getActivePlayer, getRoundState}
+    return {playRound, getActivePlayer, getRoundState, restart}
 }
 
 function DOMController() {
@@ -130,9 +143,8 @@ function DOMController() {
     const newGameBtn = document.querySelector('#newGame')
     const p1El = document.querySelector('.p1')
     const p2El = document.querySelector('.p2')
+    const banner = document.querySelector('.banner')
 
-    // get activeplayer information and display it
-    // get board state
     const board = GameBoard()
     const game = gameController(board)
 
@@ -150,32 +162,47 @@ function DOMController() {
     }
 
     const updateScreen = () => {
-        [p1El, p2El].forEach(el => el.className = '')
+        const roundState = game.getRoundState()
         const activePlayer = game.getActivePlayer()
+        const boardState = board.getBoard()
+        ;[p1El, p2El].forEach(el => el.classList.remove('active'))
         if(activePlayer.playerName === 'Player One') {
             p1El.classList.add('active')
         } else {
             p2El.classList.add('active')
         }
 
-        const state = board.getBoard()
-        state.forEach((row) => {
+        boardState.forEach((row) => {
             row.forEach((col) => {
                 const location = col.getLocation()
-                document.querySelector(
-                    `[data-row="${location[0]}"][data-column="${location[1]}"`
-                ).textContent = col.getValue()
+                const el = document.querySelector(
+                    `[data-row="${location[0]}"][data-column="${location[1]}"]`
+                )
+                el.textContent = col.getValue()
             })
         })
+
+        if(roundState.done && roundState.winner !== 'tie') {
+            banner.textContent = `The Winner is ${roundState.winner.playerName}!`
+        } else if (roundState.done && roundState.winner === 'tie') {
+            banner.textContent = `It's a tie...`
+        } else {
+            banner.textContent = ''
+        }
     }
 
     const clickHandler = (e) => {
-        if(e.target.className !== 'tile') return
+        if(!e.target.classList.contains('tile')) return
         game.playRound([e.target.dataset.row, e.target.dataset.column])
-        console.log(board.printBoard())
         updateScreen()
     }
 
+    const newGameHandler = () => {
+        game.restart()
+        updateScreen()
+    }
+
+    newGameBtn.addEventListener('click', () => newGameHandler())
     window.addEventListener('click', (e) => clickHandler(e))
     createBoard()
     updateScreen()
