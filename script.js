@@ -61,9 +61,10 @@ function gameController(
     // const board = GameBoard()
     let activePlayer = players[0]
     let roundCount = 0
-    let roundDone = false
-
-    const getRoundcount = () => roundCount
+    const roundState = {
+        done: false,
+        winner: null
+    }
 
     const getActivePlayer = () => activePlayer
 
@@ -97,19 +98,18 @@ function gameController(
     }
 
     const playRound = (cell) => {
-        if(roundDone) return 
+        if(roundState.done) return 
         board.selectCell(cell[0], cell[1], activePlayer)
-        console.log(board.printBoard())
         
         if(winCheck(activePlayer.marker)) {
-            roundDone = true
+            roundState.done = true
             console.log(`${activePlayer.playerName} Wins with their marker ${activePlayer.marker}`)
             return
         }
 
         if(roundCount === 8) {
             console.log("It's a tie!")
-            roundDone = true
+            roundState.done = true
             return
         }
 
@@ -118,7 +118,11 @@ function gameController(
         roundCount++
     }
 
-    return {playRound, getActivePlayer, getRoundcount}
+    const getRoundState = () => {
+
+    }
+
+    return {playRound, getActivePlayer, getRoundState}
 }
 
 function DOMController() {
@@ -131,7 +135,6 @@ function DOMController() {
     // get board state
     const board = GameBoard()
     const game = gameController(board)
-    const tileElements = []
 
     const createBoard = () => {
         for (let i = 0; i < 3; i++) {
@@ -142,7 +145,6 @@ function DOMController() {
                 tile.dataset.row = i
                 tile.dataset.column = j
                 gridContainer.appendChild(tile)
-                tileElements.push(tile)
             }
         }
     }
@@ -157,49 +159,26 @@ function DOMController() {
         }
 
         const state = board.getBoard()
-        state.forEach((row, rowIndex) => {
-            row.forEach((col, colIndex) => {
+        state.forEach((row) => {
+            row.forEach((col) => {
                 const location = col.getLocation()
                 document.querySelector(
                     `[data-row="${location[0]}"][data-column="${location[1]}"`
                 ).textContent = col.getValue()
-
-                // document.querySelector() 
-                // console.log()
-                // console.log(col.getValue())
             })
         })
-        console.log()
-        console.log(state)
     }
+
+    const clickHandler = (e) => {
+        if(e.target.className !== 'tile') return
+        game.playRound([e.target.dataset.row, e.target.dataset.column])
+        console.log(board.printBoard())
+        updateScreen()
+    }
+
+    window.addEventListener('click', (e) => clickHandler(e))
     createBoard()
     updateScreen()
 }
 
 const screen = DOMController()
-// game.playRound([1, 0])
-// game.playRound([1, 1])
-// game.playRound([2, 1])
-// game.playRound([0, 0])
-// game.playRound([2, 2])
-// game.playRound([2, 0])
-// game.playRound([0, 2])
-// game.playRound([1, 2])
-// game.playRound([0, 1])
-
-// game.playRound([0, 2])
-// game.playRound([1, 1])
-// game.playRound([2, 2])
-// game.playRound([0, 1])
-// game.playRound([2, 1])
-// game.playRound([2, 0])
-// game.playRound([1, 2])
-
-// game.playRound([0, 2])
-// game.playRound([1, 1])
-// game.playRound([0, 1])
-// game.playRound([0, 0])
-// game.playRound([1, 0])
-// game.playRound([2, 2])
-
-

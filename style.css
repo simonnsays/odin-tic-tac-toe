@@ -24,11 +24,14 @@ body {
 
 }
 .names-container div {
+    /* opacity: 0; */
+    transition: border .3s ease;
     padding: 5px 10px;
+    border-bottom: 1px solid rgba(0, 0, 255, 0);
 }
 
-.active {
-    border-bottom: 1px solid blue;
+.names-container .active {
+    border-bottom: 1px solid rgba(0, 0, 255, 1);
 }
 
 .game-grid {
@@ -43,7 +46,7 @@ body {
 
 .tile {
     border: none;
-    transition: .1s ease;
+    transition: background-color .2s ease;
     font-size: 3rem;
     font-family: Arial, Helvetica, sans-serif;
 }
